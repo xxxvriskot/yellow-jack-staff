@@ -1,1 +1,87 @@
 
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YELLOW JACK | STAFF</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
+header{background:#191919;border-bottom:2px solid #e8bd27;padding:25px;text-align:center}
+h1{color:#f3c62d;letter-spacing:4px}
+main{max-width:900px;margin:35px auto;padding:20px}
+.card{background:#1c1c1c;border:1px solid #393939;border-radius:12px;padding:22px;margin-bottom:18px}
+h2{color:#f3c62d}
+input,button{width:100%;padding:13px;margin:8px 0;border-radius:7px;border:1px solid #555;font-size:15px}
+input{background:#101010;color:white}
+button{background:#e8bd27;color:#111;font-weight:bold;border:0;cursor:pointer}
+button:hover{background:#ffda4c}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{background:#282828;padding:18px;border-radius:9px}
+.stat strong{display:block;color:#f3c62d;font-size:25px;margin-top:8px}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<h1>YELLOW JACK</h1>
+<p>STAFF MANAGEMENT SYSTEM</p>
+</header>
+<main>
+<div class="card">
+<h2>📊 Přehled</h2>
+<div class="stats">
+<div class="stat">Prodané kusy<strong id="totalSales">0</strong></div>
+<div class="stat">Tržby<strong id="totalMoney">0 $</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>👤 Evidence služby</h2>
+<input id="employee" placeholder="Jméno zaměstnance">
+<button onclick="startShift()">ZAPNOUT SLUŽBU</button>
+<p id="status">Služba není aktivní.</p>
+</div>
+
+<div class="card">
+<h2>💰 Zapsat prodej</h2>
+<input id="products" type="number" min="1" placeholder="Počet prodaných kusů">
+<input id="money" type="number" min="0" placeholder="Tržba v $">
+<button onclick="saveSale()">ULOŽIT PRODEJ</button>
+</div>
+
+<div class="card">
+<h2>📋 Historie</h2>
+<div id="history">Zatím žádné záznamy.</div>
+</div>
+</main>
+
+<script>
+let active=false;
+let sales=0,money=0;
+function startShift(){
+const name=document.getElementById('employee').value.trim();
+if(!name)return alert('Vyplň jméno zaměstnance.');
+if(active)return alert('Služba už je zapnutá.');
+active=true;
+document.getElementById('status').textContent='🟢 Služba aktivní: '+name;
+}
+function saveSale(){
+if(!active)return alert('Nejdříve zapni službu.');
+const p=Number(document.getElementById('products').value);
+const m=Number(document.getElementById('money').value);
+if(!Number.isInteger(p)||p<1||!Number.isFinite(m)||m<0)return alert('Zkontroluj údaje.');
+sales+=p;money+=m;
+document.getElementById('totalSales').textContent=sales;
+document.getElementById('totalMoney').textContent=money+' $';
+const item=document.createElement('p');
+item.textContent=new Date().toLocaleString('cs-CZ')+' – '+p+' kusů – '+m+' $';
+document.getElementById('history').prepend(item);
+document.getElementById('products').value='';
+document.getElementById('money').value='';
+}
+</script>
+</body>
+</html>
+
