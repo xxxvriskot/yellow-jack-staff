@@ -288,5 +288,84 @@ function clearHistory(){
 update();
 </script>
 
+
+let shiftStart = localStorage.getItem("shiftStart");
+let activeEmployee = localStorage.getItem("activeEmployee");
+
+if (shiftStart && activeEmployee) {
+    shiftStart = new Date(shiftStart);
+    document.getElementById("employee").value = activeEmployee;
+    document.getElementById("status").textContent =
+        "🟢 Služba aktivní – " + activeEmployee;
+} else {
+    shiftStart = null;
+    activeEmployee = null;
+}
+
+async function startShift() {
+    const employee = document.getElementById("employee").value.trim();
+
+    if (!employee) {
+        alert("Zadej jméno zaměstnance!");
+        return;
+    }
+
+    if (shiftStart) {
+        alert("Služba už je zapnutá!");
+        return;
+    }
+
+    shiftStart = new Date();
+    activeEmployee = employee;
+
+    localStorage.setItem("shiftStart", shiftStart.toISOString());
+    localStorage.setItem("activeEmployee", employee);
+
+    document.getElementById("status").textContent =
+        "🟢 Služba aktivní – " + employee;
+}
+
+async function stopShift() {
+    if (!shiftStart || !activeEmployee) {
+        alert("Žádná služba není aktivní!");
+        return;
+    }
+
+    const end = new Date();
+
+    try {
+        const response = await fetch("/api/shift", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                employee: activeEmployee,
+                start: shiftStart.toISOString(),
+                end: end.toISOString()
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Chyba odesílání");
+        }
+
+        alert("Služba byla odeslána na Discord!");
+
+        shiftStart = null;
+        activeEmployee = null;
+
+        localStorage.removeItem("shiftStart");
+        localStorage.removeItem("activeEmployee");
+
+        document.getElementById("status").textContent =
+            "🔴 Služba není aktivní";
+
+    } catch (error) {
+        alert("Chyba: " + error.message);
+    }
+}
 </body>
 </html>
