@@ -181,95 +181,43 @@ function update(){
  renderProducts();
 }
 
-function startShift(){
+
+async function startShift(){
  const name=document.getElementById("employee").value.trim();
 
  if(!name)return alert("Vyplň jméno zaměstnance.");
  if(shift)return alert("Služba už je aktivní.");
 
- shift={name,start:new Date().toISOString()};
-
- localStorage.setItem("yj_shiftStart",shift.start);
- localStorage.setItem("yj_activeEmployee",name);
-
- update();
-}
-
-async function stopShift(){
- if(!shift)return alert("Žádná aktivní služba.");
-
- const endingShift=shift;
- const end=new Date();
-
  try{
-  const response=await fetch(SHIFT_ENDPOINT,{
+  const response=await fetch("/api/setup",{
    method:"POST",
-   headers:{"Content-Type":"application/json"},
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+prompt("Zadej administrační klíč:")
+   },
    body:JSON.stringify({
-    employee:endingShift.name,
-    start:endingShift.start,
-    end:end.toISOString()
+    employee:name
    })
   });
 
   const result=await response.json();
 
   if(!response.ok){
-   throw new Error(result.error||"Odeslání se nezdařilo.");
+   throw new Error(result.error||"Kategorie se nepodařila vytvořit.");
   }
 
-  shift=null;
-  localStorage.removeItem("yj_shiftStart");
-  localStorage.removeItem("yj_activeEmployee");
+  shift={
+   name:name,
+   start:new Date().toISOString()
+  };
+
+  localStorage.setItem("yj_shiftStart",shift.start);
+  localStorage.setItem("yj_activeEmployee",name);
 
   update();
-  alert("Služba byla úspěšně odeslána na Discord!");
+  alert("Služba zapnuta! Discord kategorie byla připravena.");
 
  }catch(error){
-  alert("Chyba: "+error.message+
-   "\nSlužba zůstala aktivní. Zkus to znovu.");
+  alert("Chyba: "+error.message);
  }
 }
-
-async function sell(product,price){
- if(!shift)return alert("Nejdříve zapni službu.");
-
- const record={
-  employee:shift.name,
-  product:product,
-  price:price,
-  time:new Date().toLocaleString("cs-CZ")
- };
-
- sales.push(record);
- save();
- update();
-
- try{
-  const response=await fetch(DISCORD_ENDPOINT,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify(record)
-  });
-
-  if(!response.ok)throw new Error("Server odmítl požadavek.");
-
-  alert("Prodej zaznamenán a odeslán na Discord!");
- }catch(error){
-  alert("Prodej je uložen v historii, ale Discord se nepodařilo kontaktovat.");
- }
-}
-
-function clearHistory(){
- if(!confirm("Opravdu vymazat historii prodejů?"))return;
- sales=[];
- save();
- update();
-}
-
-restoreShift();
-update();
-</script>
-
-</body>
-</html>
