@@ -1,0 +1,12 @@
+
+{
+  "name": "yellow-jack-staff",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.25.1"
+  }
+}
