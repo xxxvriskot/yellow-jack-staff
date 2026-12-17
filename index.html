@@ -1,223 +1,164 @@
 
-<!DOCTYPE html>
-<html lang="cs">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YELLOW JACK STAFF</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#100b08;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:25px;background:linear-gradient(135deg,#211309,#100b08);border-bottom:3px solid #d99b24}
-h1{color:#f6bd35;font-size:34px;letter-spacing:5px;text-shadow:0 0 12px #bd741b}
-main{max-width:1100px;margin:25px auto;padding:15px}
-.card{background:#211811;border:1px solid #755020;border-radius:12px;padding:20px;margin-bottom:20px}
-h2{color:#f6bd35}
-input{width:100%;padding:14px;margin:8px 0;background:#100b08;color:white;border:1px solid #795522;border-radius:7px}
-button{cursor:pointer;border:1px solid #a77928;border-radius:8px;padding:13px;background:linear-gradient(135deg,#e9b83b,#9c6418);color:#170e05;font-weight:bold}
-button:hover{filter:brightness(1.2)}
-button:disabled{opacity:.4;cursor:not-allowed}
-.stop{background:#9e2929;color:white;border:0;width:100%}
-.start{width:100%}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stat{background:#302218;padding:17px;border-radius:8px;border:1px solid #61451e}
-.stat strong{display:block;color:#f6bd35;font-size:24px;margin-top:8px}
-.products{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.product{min-height:85px;text-align:left;background:linear-gradient(135deg,#352315,#17100b);color:#f4c65a;border:1px solid #a77a31}
-.product span{display:block;font-size:17px}
-.product small{display:block;color:#e3b65b;margin-top:7px}
-.history-item{background:#302218;border-left:3px solid #dca52c;padding:12px;margin:8px 0;border-radius:5px;font-size:14px}
-#status{color:#f6bd35}
-.notice{color:#bbb;font-size:13px}
-@media(min-width:650px){.products{grid-template-columns:repeat(3,1fr)}}
-</style>
-</head>
-<body>
-
-<header>
-<h1>YELLOW JACK</h1>
-<p>BAR • STAFF PANEL</p>
-</header>
-
-<main>
-
-<div class="card">
-<h2>📊 PŘEHLED</h2>
-<div class="stats">
-<div class="stat">Prodané kusy<strong id="totalSales">0</strong></div>
-<div class="stat">Tržby<strong id="totalMoney">0 $</strong></div>
-<div class="stat">Aktivní služba<strong id="activeCount">0</strong></div>
-</div>
-</div>
-
-<div class="card">
-<h2>👤 EVIDENCE SLUŽBY</h2>
-<input id="employee" placeholder="Jméno zaměstnance">
-<button class="start" onclick="startShift()">ZAPNOUT SLUŽBU</button>
-<button class="stop" onclick="stopShift()">VYPNOUT SLUŽBU</button>
-<p id="status">🔴 Služba není aktivní</p>
-</div>
-
-<div class="card">
-<h2>🍹 BAR CENÍK – PRODEJ</h2>
-<p class="notice">Kliknutím na produkt zaznamenáš jednu virtuální RP objednávku.</p>
-<div id="products"></div>
-</div>
-
-<div class="card">
-<h2>📋 HISTORIE PRODEJŮ</h2>
-<button onclick="clearHistory()">VYMAZAT HISTORII</button>
-<div id="history">Zatím žádné prodeje.</div>
-</div>
-
-</main>
-
-<script>
 const DISCORD_ENDPOINT = "/api/sale";
 const SHIFT_ENDPOINT = "/api/shift";
-
-const menu = {
- "KOKTEJLY":[
-  ["Bloody Mary",6000],["Blue Lagoon",6000],
-  ["Caipirinha",4000],["Long Island Tea",3500],
-  ["Mai Tai",5000],["Mojito",4000],
-  ["Pina Colada",3500],["San Francisco",4000]
- ],
- "JÍDLO A SVAČINY":[
-  ["Fazole",1500],["Ořechy",1500],["Heart Stopper",3500]
- ],
- "SKLENICE A PANÁKY":[
-  ["Jägermeister Shot",1500],["Jim Beam Shot",2000],
-  ["Tequilla Shot",2000],["Vodka Shot",1500],
-  ["Rum sklenice",2000],["Whiskey sklenice",2000],
-  ["Long Island Tea Shot",3500]
- ],
- "LAHVE":[
-  ["Vodka flaška",6000],["Jägermeister flaška",8000],
-  ["Rum flaška",7000],["Whiskey flaška",6500]
- ]
-};
+const SETUP_ENDPOINT = "/api/setup";
 
 let shift = null;
-let sales = JSON.parse(localStorage.getItem("yj_sales") || "[]");
 
-function save(){
- localStorage.setItem("yj_sales",JSON.stringify(sales));
-}
+// Obnova aktivní služby
+function restoreShift() {
+  const start = localStorage.getItem("yj_shiftStart");
+  const employee = localStorage.getItem("yj_activeEmployee");
 
-function restoreShift(){
- const savedStart = localStorage.getItem("yj_shiftStart");
- const savedEmployee = localStorage.getItem("yj_activeEmployee");
-
- if(savedStart && savedEmployee){
-  const date = new Date(savedStart);
-  if(!Number.isNaN(date.getTime())){
-   shift = {name:savedEmployee,start:date.toISOString()};
-   document.getElementById("employee").value = savedEmployee;
+  if (start && employee) {
+    shift = {
+      name: employee,
+      start: start
+    };
   }
- }
 }
 
-function renderProducts(){
- const root=document.getElementById("products");
- root.innerHTML="";
+// Aktualizace stránky
+function update() {
+  const status = document.getElementById("status");
 
- for(const category in menu){
-  const title=document.createElement("h2");
-  title.textContent=category;
-  root.appendChild(title);
-
-  const grid=document.createElement("div");
-  grid.className="products";
-
-  menu[category].forEach(([name,price])=>{
-   const button=document.createElement("button");
-   button.className="product";
-   button.disabled=!shift;
-
-   const label=document.createElement("span");
-   label.textContent=name;
-
-   const cost=document.createElement("small");
-   cost.textContent=price+" $";
-
-   button.append(label,cost);
-   button.onclick=()=>sell(name,price);
-   grid.appendChild(button);
-  });
-
-  root.appendChild(grid);
- }
-}
-
-function update(){
- document.getElementById("totalSales").textContent=sales.length;
- document.getElementById("totalMoney").textContent=
-  sales.reduce((sum,s)=>sum+s.price,0)+" $";
- document.getElementById("activeCount").textContent=shift?"1":"0";
-
- const history=document.getElementById("history");
- history.innerHTML="";
-
- if(!sales.length){
-  history.textContent="Zatím žádné prodeje.";
- }else{
-  [...sales].reverse().forEach(s=>{
-   const item=document.createElement("div");
-   item.className="history-item";
-   item.textContent=s.employee+" | "+s.product+" | "+s.price+" $ | "+s.time;
-   history.appendChild(item);
-  });
- }
-
- const status=document.getElementById("status");
- if(shift){
-  status.textContent="🟢 Aktivní služba: "+shift.name+
-   " | "+new Date(shift.start).toLocaleString("cs-CZ");
- }else{
-  status.textContent="🔴 Služba není aktivní";
- }
-
- renderProducts();
-}
-
-
-async function startShift(){
- const name=document.getElementById("employee").value.trim();
-
- if(!name)return alert("Vyplň jméno zaměstnance.");
- if(shift)return alert("Služba už je aktivní.");
-
- try{
-  const response=await fetch("/api/setup",{
-   method:"POST",
-   headers:{
-    "Content-Type":"application/json",
-    "Authorization":"Bearer "+prompt("Zadej administrační klíč:")
-   },
-   body:JSON.stringify({
-    employee:name
-   })
-  });
-
-  const result=await response.json();
-
-  if(!response.ok){
-   throw new Error(result.error||"Kategorie se nepodařila vytvořit.");
+  if (status) {
+    status.textContent = shift
+      ? "🟢 Ve službě: " + shift.name
+      : "🔴 Mimo službu";
   }
+}
 
-  shift={
-   name:name,
-   start:new Date().toISOString()
+// Zapnutí služby
+async function startShift() {
+  const name = document.getElementById("employee").value.trim();
+
+  if (!name) return alert("Vyplň jméno zaměstnance.");
+  if (shift) return alert("Služba už je aktivní.");
+
+  const secret = prompt("Zadej administrační klíč:");
+
+  if (!secret) return alert("Administrační klíč nebyl zadán.");
+
+  try {
+    const response = await fetch(SETUP_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + secret
+      },
+      body: JSON.stringify({
+        employee: name
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Discord kategorii se nepodařilo vytvořit.");
+    }
+
+    shift = {
+      name: name,
+      start: new Date().toISOString()
+    };
+
+    localStorage.setItem("yj_shiftStart", shift.start);
+    localStorage.setItem("yj_activeEmployee", name);
+
+    update();
+
+    alert("Služba zapnuta! Discord kategorie byla připravena.");
+
+  } catch (error) {
+    alert("Chyba: " + error.message);
+  }
+}
+
+// Vypnutí služby
+async function stopShift() {
+  if (!shift) return alert("Žádná aktivní služba.");
+
+  const endingShift = shift;
+  const end = new Date();
+
+  try {
+    const response = await fetch(SHIFT_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        employee: endingShift.name,
+        start: endingShift.start,
+        end: end.toISOString()
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Odeslání se nezdařilo.");
+    }
+
+    shift = null;
+
+    localStorage.removeItem("yj_shiftStart");
+    localStorage.removeItem("yj_activeEmployee");
+
+    update();
+
+    alert("Služba byla úspěšně ukončena!");
+
+  } catch (error) {
+    alert("Chyba: " + error.message +
+      "\nSlužba zůstala aktivní. Zkus to znovu.");
+  }
+}
+
+// Prodej
+async function sell(product, price) {
+  if (!shift) return alert("Nejdříve zapni službu.");
+
+  const record = {
+    employee: shift.name,
+    product: product,
+    price: price,
+    time: new Date().toLocaleString("cs-CZ")
   };
 
-  localStorage.setItem("yj_shiftStart",shift.start);
-  localStorage.setItem("yj_activeEmployee",name);
-
+  sales.push(record);
+  save();
   update();
-  alert("Služba zapnuta! Discord kategorie byla připravena.");
 
- }catch(error){
-  alert("Chyba: "+error.message);
- }
+  try {
+    const response = await fetch(DISCORD_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(record)
+    });
+
+    if (!response.ok) {
+      throw new Error("Server odmítl požadavek.");
+    }
+
+    alert("Prodej zaznamenán a odeslán na Discord!");
+
+  } catch (error) {
+    alert("Prodej je uložen v historii, ale Discord se nepodařilo kontaktovat.");
+  }
 }
+
+// Vymazání historie
+function clearHistory() {
+  if (!confirm("Opravdu vymazat historii prodejů?")) return;
+
+  sales = [];
+  save();
+  update();
+}
+
+restoreShift();
+update();
