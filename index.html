@@ -7,70 +7,29 @@
 <title>YELLOW JACK STAFF</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#100b08;color:#fff;
- font-family:Arial,sans-serif;
-}
-header{
- text-align:center;padding:25px;
- background:linear-gradient(135deg,#211309,#100b08);
- border-bottom:3px solid #d99b24;
-}
-h1{
- color:#f6bd35;font-size:34px;
- letter-spacing:5px;text-shadow:0 0 12px #bd741b;
-}
+body{margin:0;background:#100b08;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px;background:linear-gradient(135deg,#211309,#100b08);border-bottom:3px solid #d99b24}
+h1{color:#f6bd35;font-size:34px;letter-spacing:5px;text-shadow:0 0 12px #bd741b}
 main{max-width:1100px;margin:25px auto;padding:15px}
-.card{
- background:#211811;border:1px solid #755020;
- border-radius:12px;padding:20px;margin-bottom:20px;
-}
+.card{background:#211811;border:1px solid #755020;border-radius:12px;padding:20px;margin-bottom:20px}
 h2{color:#f6bd35}
-input{
- width:100%;padding:14px;margin:8px 0;
- background:#100b08;color:white;
- border:1px solid #795522;border-radius:7px;
-}
-button{
- cursor:pointer;border:1px solid #a77928;
- border-radius:8px;padding:13px;
- background:linear-gradient(135deg,#e9b83b,#9c6418);
- color:#170e05;font-weight:bold;
-}
+input{width:100%;padding:14px;margin:8px 0;background:#100b08;color:white;border:1px solid #795522;border-radius:7px}
+button{cursor:pointer;border:1px solid #a77928;border-radius:8px;padding:13px;background:linear-gradient(135deg,#e9b83b,#9c6418);color:#170e05;font-weight:bold}
 button:hover{filter:brightness(1.2)}
 button:disabled{opacity:.4;cursor:not-allowed}
 .stop{background:#9e2929;color:white;border:0;width:100%}
 .start{width:100%}
-.stats{
- display:grid;grid-template-columns:repeat(3,1fr);gap:10px
-}
-.stat{
- background:#302218;padding:17px;border-radius:8px;
- border:1px solid #61451e;
-}
-.stat strong{
- display:block;color:#f6bd35;font-size:24px;margin-top:8px
-}
-.products{
- display:grid;grid-template-columns:repeat(2,1fr);gap:10px
-}
-.product{
- min-height:85px;text-align:left;
- background:linear-gradient(135deg,#352315,#17100b);
- color:#f4c65a;border:1px solid #a77a31;
-}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#302218;padding:17px;border-radius:8px;border:1px solid #61451e}
+.stat strong{display:block;color:#f6bd35;font-size:24px;margin-top:8px}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.product{min-height:85px;text-align:left;background:linear-gradient(135deg,#352315,#17100b);color:#f4c65a;border:1px solid #a77a31}
 .product span{display:block;font-size:17px}
 .product small{display:block;color:#e3b65b;margin-top:7px}
-.history-item{
- background:#302218;border-left:3px solid #dca52c;
- padding:12px;margin:8px 0;border-radius:5px;
- font-size:14px;
-}
+.history-item{background:#302218;border-left:3px solid #dca52c;padding:12px;margin:8px 0;border-radius:5px;font-size:14px}
 #status{color:#f6bd35}
 .notice{color:#bbb;font-size:13px}
-@media(min-width:650px){
- .products{grid-template-columns:repeat(3,1fr)}
-}
+@media(min-width:650px){.products{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -85,9 +44,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="card">
 <h2>📊 PŘEHLED</h2>
 <div class="stats">
- <div class="stat">Prodané kusy<strong id="totalSales">0</strong></div>
- <div class="stat">Tržby<strong id="totalMoney">0 $</strong></div>
- <div class="stat">Aktivní služba<strong id="activeCount">0</strong></div>
+<div class="stat">Prodané kusy<strong id="totalSales">0</strong></div>
+<div class="stat">Tržby<strong id="totalMoney">0 $</strong></div>
+<div class="stat">Aktivní služba<strong id="activeCount">0</strong></div>
 </div>
 </div>
 
@@ -114,48 +73,49 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </main>
 
 <script>
-// Discord propojení se nastavuje na serveru.
-// Nikdy nevkládej Discord webhook přímo do tohoto HTML.
 const DISCORD_ENDPOINT = "/api/sale";
+const SHIFT_ENDPOINT = "/api/shift";
 
 const menu = {
  "KOKTEJLY":[
-  ["Bloody Mary",6000],
-  ["Blue Lagoon",6000],
-  ["Caipirinha",4000],
-  ["Long Island Tea",3500],
-  ["Mai Tai",5000],
-  ["Mojito",4000],
-  ["Pina Colada",3500],
-  ["San Francisco",4000]
+  ["Bloody Mary",6000],["Blue Lagoon",6000],
+  ["Caipirinha",4000],["Long Island Tea",3500],
+  ["Mai Tai",5000],["Mojito",4000],
+  ["Pina Colada",3500],["San Francisco",4000]
  ],
  "JÍDLO A SVAČINY":[
-  ["Fazole",1500],
-  ["Ořechy",1500],
-  ["Heart Stopper",3500]
+  ["Fazole",1500],["Ořechy",1500],["Heart Stopper",3500]
  ],
  "SKLENICE A PANÁKY":[
-  ["Jägermeister Shot",1500],
-  ["Jim Beam Shot",2000],
-  ["Tequilla Shot",2000],
-  ["Vodka Shot",1500],
-  ["Rum sklenice",2000],
-  ["Whiskey sklenice",2000],
+  ["Jägermeister Shot",1500],["Jim Beam Shot",2000],
+  ["Tequilla Shot",2000],["Vodka Shot",1500],
+  ["Rum sklenice",2000],["Whiskey sklenice",2000],
   ["Long Island Tea Shot",3500]
  ],
  "LAHVE":[
-  ["Vodka flaška",6000],
-  ["Jägermeister flaška",8000],
-  ["Rum flaška",7000],
-  ["Whiskey flaška",6500]
+  ["Vodka flaška",6000],["Jägermeister flaška",8000],
+  ["Rum flaška",7000],["Whiskey flaška",6500]
  ]
 };
 
-let shift=null;
-let sales=JSON.parse(localStorage.getItem("yj_sales")||"[]");
+let shift = null;
+let sales = JSON.parse(localStorage.getItem("yj_sales") || "[]");
 
 function save(){
  localStorage.setItem("yj_sales",JSON.stringify(sales));
+}
+
+function restoreShift(){
+ const savedStart = localStorage.getItem("yj_shiftStart");
+ const savedEmployee = localStorage.getItem("yj_activeEmployee");
+
+ if(savedStart && savedEmployee){
+  const date = new Date(savedStart);
+  if(!Number.isNaN(date.getTime())){
+   shift = {name:savedEmployee,start:date.toISOString()};
+   document.getElementById("employee").value = savedEmployee;
+  }
+ }
 }
 
 function renderProducts(){
@@ -191,14 +151,10 @@ function renderProducts(){
 }
 
 function update(){
- document.getElementById("totalSales").textContent=
-  sales.length;
-
+ document.getElementById("totalSales").textContent=sales.length;
  document.getElementById("totalMoney").textContent=
   sales.reduce((sum,s)=>sum+s.price,0)+" $";
-
- document.getElementById("activeCount").textContent=
-  shift?"1":"0";
+ document.getElementById("activeCount").textContent=shift?"1":"0";
 
  const history=document.getElementById("history");
  history.innerHTML="";
@@ -209,11 +165,17 @@ function update(){
   [...sales].reverse().forEach(s=>{
    const item=document.createElement("div");
    item.className="history-item";
-   item.textContent=
-    s.employee+" | "+s.product+" | "+
-    s.price+" $ | "+s.time;
+   item.textContent=s.employee+" | "+s.product+" | "+s.price+" $ | "+s.time;
    history.appendChild(item);
   });
+ }
+
+ const status=document.getElementById("status");
+ if(shift){
+  status.textContent="🟢 Aktivní služba: "+shift.name+
+   " | "+new Date(shift.start).toLocaleString("cs-CZ");
+ }else{
+  status.textContent="🔴 Služba není aktivní";
  }
 
  renderProducts();
@@ -225,28 +187,48 @@ function startShift(){
  if(!name)return alert("Vyplň jméno zaměstnance.");
  if(shift)return alert("Služba už je aktivní.");
 
- shift={
-  name,
-  start:new Date().toLocaleString("cs-CZ")
- };
+ shift={name,start:new Date().toISOString()};
 
- document.getElementById("status").textContent=
-  "🟢 Aktivní služba: "+name+" | "+shift.start;
+ localStorage.setItem("yj_shiftStart",shift.start);
+ localStorage.setItem("yj_activeEmployee",name);
 
  update();
 }
 
-function stopShift(){
+async function stopShift(){
  if(!shift)return alert("Žádná aktivní služba.");
 
- const name=shift.name;
- const end=new Date().toLocaleString("cs-CZ");
+ const endingShift=shift;
+ const end=new Date();
 
- document.getElementById("status").textContent=
-  "🔴 Služba ukončena: "+name+" | "+end;
+ try{
+  const response=await fetch(SHIFT_ENDPOINT,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    employee:endingShift.name,
+    start:endingShift.start,
+    end:end.toISOString()
+   })
+  });
 
- shift=null;
- update();
+  const result=await response.json();
+
+  if(!response.ok){
+   throw new Error(result.error||"Odeslání se nezdařilo.");
+  }
+
+  shift=null;
+  localStorage.removeItem("yj_shiftStart");
+  localStorage.removeItem("yj_activeEmployee");
+
+  update();
+  alert("Služba byla úspěšně odeslána na Discord!");
+
+ }catch(error){
+  alert("Chyba: "+error.message+
+   "\nSlužba zůstala aktivní. Zkus to znovu.");
+ }
 }
 
 async function sell(product,price){
@@ -274,7 +256,7 @@ async function sell(product,price){
 
   alert("Prodej zaznamenán a odeslán na Discord!");
  }catch(error){
-  alert("Prodej je uložen v historii, ale Discord se nepodařilo kontaktovat. Je potřeba nastavit serverové propojení.");
+  alert("Prodej je uložen v historii, ale Discord se nepodařilo kontaktovat.");
  }
 }
 
@@ -285,84 +267,8 @@ function clearHistory(){
  update();
 }
 
+restoreShift();
 update();
-<script>
- 
-let shiftStart = localStorage.getItem("shiftStart");
-let activeEmployee = localStorage.getItem("activeEmployee");
-
-if (shiftStart && activeEmployee) {
-    shiftStart = new Date(shiftStart);
-    document.getElementById("employee").value = activeEmployee;
-    document.getElementById("status").textContent =
-        "🟢 Služba aktivní – " + activeEmployee;
-} else {
-    shiftStart = null;
-    activeEmployee = null;
-}
-
-async function startShift() {
-    const employee = document.getElementById("employee").value.trim();
-
-    if (!employee) {
-        alert("Zadej jméno zaměstnance!");
-        return;
-    }
-
-    if (shiftStart) {
-        alert("Služba už je zapnutá!");
-        return;
-    }
-
-    shiftStart = new Date();
-    activeEmployee = employee;
-
-    localStorage.setItem("shiftStart", shiftStart.toISOString());
-    localStorage.setItem("activeEmployee", employee);
-
-    document.getElementById("status").textContent =
-        "🟢 Služba aktivní – " + employee;
-}
-
-async function stopShift() {
-    if (!shiftStart || !activeEmployee) {
-        alert("Žádná služba není aktivní!");
-        return;
-    }
-
-    const end = new Date();
-
-    try {
-        const response = await fetch("/api/shift", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                employee: activeEmployee,
-                start: shiftStart.toISOString(),
-                end: end.toISOString()
-            })
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.error || "Chyba odesílání");
-        }
-
-        alert("Služba byla odeslána na Discord!");
-
-        shiftStart = null;
-        activeEmployee = null;
-
-        localStorage.removeItem("shiftStart");
-        localStorage.removeItem("activeEmployee");
-
-        document.getElementById("status").textContent =
-            "🔴 Služba není aktivní";
-
-
 </script>
 
 </body>
